@@ -1,0 +1,27 @@
+.github/workflows/unpack.yml
+
+name: unpack-project
+on:
+  push:
+    paths: ['project.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project.zip into the repository
+        run: |
+          set -e
+          test -f project.zip
+          unzip -q -o project.zip
+          rm -f project.zip
+      - name: Commit the project files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Elaraby project files" || exit 0
+          git push
